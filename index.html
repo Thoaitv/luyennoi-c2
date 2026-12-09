@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Luyện kể tranh</title>
-<meta name="claude:search" content="Trang luyện thi vấn đáp tiếng Trung dạng nhìn tranh kể chuyện (看图说话) với 9 tranh. Có ba chế độ: học từng câu với pinyin và nghĩa tiếng Việt, thi kể tranh có bấm giờ và nhận dạng giọng nói rồi đối chiếu với bài gốc, và ôn nhớ câu bằng cách che 1/3, một nửa, 2/3 hoặc toàn bộ chữ. Mục Học có thể ẩn chữ Hán, pinyin hoặc nghĩa và dừng khi đang đọc. Giao diện sáng tối, dùng được trên điện thoại.">
+<meta name="claude:search" content="Trang luyện thi vấn đáp tiếng Trung dạng nhìn tranh kể chuyện (看图说话) với 9 tranh. Có ba chế độ: học từng câu với pinyin và nghĩa tiếng Việt, thi kể tranh có bấm giờ và nhận dạng giọng nói rồi đối chiếu với bài gốc, và ôn nhớ câu bằng cách che 1/3, một nửa, 2/3 hoặc toàn bộ chữ, có thể vuốt để đổi câu. Có tab bấm giờ để đo thời gian chuẩn bị. Mục Học có thể ẩn chữ Hán, pinyin hoặc nghĩa và dừng khi đang đọc. Giao diện sáng tối, dùng được trên điện thoại.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700&family=Noto+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@500;700&display=swap">
 <style>
@@ -97,6 +97,17 @@ svg.ic { width: 1em; height: 1em; fill: currentColor; flex: none; }
 .hide-py .py { display: none; }
 .hide-vi .vi { display: none; }
 .hide-han .han { display: none; }
+#study-list .vi { color: var(--fg); font-size: 1rem; font-weight: 500; }
+.card.swipe { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.tab { line-height: 1.25; }
+@media (max-width: 440px) { .tab { font-size: .8rem; padding: 9px 2px; } }
+.sw { font-family: var(--font-display); font-weight: 700; font-size: 3.2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stats { display: flex; gap: 12px 32px; flex-wrap: wrap; }
+.stat { font-family: var(--font-display); font-weight: 700; font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.days { display: flex; flex-direction: column; gap: 8px; }
+.day { display: flex; align-items: center; gap: 10px; font-size: .88rem; }
+.day-l { width: 68px; flex: none; color: var(--muted); }
+.day-v { width: 72px; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
 .num { font-variant-numeric: tabular-nums; font-weight: 600; font-size: .78rem; color: var(--muted); }
 
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
@@ -144,6 +155,7 @@ textarea { width: 100%; min-height: 110px; resize: vertical; background: var(--b
       <button class="tab" role="tab" id="t-hoc" data-go="hoc" aria-selected="true">Học</button>
       <button class="tab" role="tab" id="t-thi" data-go="thi" aria-selected="false">Thi kể tranh</button>
       <button class="tab" role="tab" id="t-nho" data-go="nho" aria-selected="false">Nhớ câu</button>
+      <button class="tab" role="tab" id="t-gio" data-go="gio" aria-selected="false">Bấm giờ<span class="rec-dot" id="t-dot" style="margin:0 0 0 6px" hidden></span></button>
     </div>
   </header>
 
@@ -209,8 +221,31 @@ textarea { width: 100%; min-height: 110px; resize: vertical; background: var(--b
         <button type="button" data-mask="all" aria-pressed="false">Che hết</button>
       </div>
       <label class="chk"><input type="checkbox" id="only-new"> Chỉ câu chưa nhớ</label>
+      <label class="chk"><input type="checkbox" id="rc-vi" checked> Hiện nghĩa</label>
+      <label class="chk"><input type="checkbox" id="rc-py"> Hiện pinyin</label>
     </div>
     <div id="recall"></div>
+  </section>
+
+  <section class="panel" id="p-gio" role="tabpanel" aria-labelledby="t-gio" hidden>
+    <div class="card">
+      <div class="note">Bấm giờ thời gian bạn chuẩn bị bài. Đồng hồ vẫn chạy khi bạn chuyển sang tab khác trong trang này.</div>
+      <div class="sw" id="sw">00:00:00</div>
+      <div class="bar">
+        <button class="btn primary" type="button" id="sw-go"></button>
+        <button class="btn" type="button" id="sw-reset">Đặt lại lần này</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="stats">
+        <div><div class="num">Hôm nay</div><div class="stat" id="st-today">00:00:00</div></div>
+        <div><div class="num">Tổng cộng</div><div class="stat" id="st-total">00:00:00</div></div>
+      </div>
+      <div class="num">7 ngày gần nhất</div>
+      <div class="days" id="st-days"></div>
+      <div class="bar"><button class="btn" type="button" id="sw-clear">Xóa lịch sử</button></div>
+      <div class="note">Thời gian được lưu trên trình duyệt của bạn. Nếu đóng trang khi đồng hồ đang chạy, có thể mất vài giây cuối.</div>
+    </div>
   </section>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -232,11 +267,11 @@ textarea { width: 100%; min-height: 110px; resize: vertical; background: var(--b
 
   /* ---------- storage (per viewer, optional) ---------- */
   var KEY = 'ke-tranh-v1';
-  var store = { best: {}, tries: {}, known: {} };
-  try { var raw = localStorage.getItem(KEY); if (raw) { var o = JSON.parse(raw); store.best = o.best || {}; store.tries = o.tries || {}; store.known = o.known || {}; } } catch (e) {}
+  var store = { best: {}, tries: {}, known: {}, time: { total: 0, days: {} } };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var o = JSON.parse(raw); store.best = o.best || {}; store.tries = o.tries || {}; store.known = o.known || {}; if (o.time && o.time.days) store.time = o.time; } } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
 
-  var state = { cur: 0, rate: 0.95, exam: 0, hint: 1, mask: 'half', onlyNew: false, pos: 0, revealed: false };
+  var state = { cur: 0, rate: 0.95, exam: 0, hint: 1, mask: 'half', onlyNew: false, pos: 0, revealed: false, recVi: true, recPy: false };
 
   /* ---------- toast ---------- */
   var toastEl = $('#toast'), toastT = null;
@@ -305,9 +340,9 @@ textarea { width: 100%; min-height: 110px; resize: vertical; background: var(--b
       pb.addEventListener('click', function () { if (curPlay === i) { stopSpeak(); setPlayAll(false); markPlaying(-1); return; } setPlayAll(false); speakList([s.h], function () { markPlaying(i); }, function () { markPlaying(-1); }); });
       var body = el('div', 'sent-body');
       body.appendChild(el('div', 'num', 'Câu ' + (i + 1)));
-      var h = el('div', 'han', s.h); h.lang = 'zh'; body.appendChild(h);
-      body.appendChild(el('div', 'py', s.p));
       body.appendChild(el('div', 'vi', s.v));
+      body.appendChild(el('div', 'py', s.p));
+      var h = el('div', 'han', s.h); h.lang = 'zh'; body.appendChild(h);
       row.appendChild(pb); row.appendChild(body); studyList.appendChild(row);
     });
   }
@@ -501,13 +536,13 @@ textarea { width: 100%; min-height: 110px; resize: vertical; background: var(--b
     }
     if (state.pos >= q.length) state.pos = 0;
     var idx = q[state.pos], s = d.sents[idx];
-    var card = el('div', 'card'); card.style.marginTop = '12px';
+    var card = el('div', 'card swipe'); card.style.marginTop = '12px';
     card.appendChild(el('div', 'num', 'Câu ' + (idx + 1) + '/' + d.sents.length + ' · thẻ ' + (state.pos + 1) + '/' + q.length));
-    card.appendChild(el('div', 'recall-prompt', s.v));
+    if (state.recVi) card.appendChild(el('div', 'recall-prompt', s.v));
+    if (state.recPy || state.revealed) card.appendChild(el('div', 'py', s.p));
     var han = el('div', 'recall-han'); han.lang = 'zh';
     han.textContent = state.revealed ? s.h : maskText(s.h, idx);
     card.appendChild(han);
-    if (state.revealed) card.appendChild(el('div', 'py', s.p));
     var bar = el('div', 'bar');
     if (!state.revealed) {
       var rv = el('button', 'btn primary', 'Hiện đáp án'); rv.type = 'button';
@@ -527,6 +562,20 @@ textarea { width: 100%; min-height: 110px; resize: vertical; background: var(--b
       bar.appendChild(lis); bar.appendChild(no); bar.appendChild(yes);
     }
     card.appendChild(bar);
+    var nav = el('div', 'bar');
+    var pv = el('button', 'btn', '‹ Câu trước'); pv.type = 'button'; pv.addEventListener('click', function () { gotoCard(-1); });
+    var nx = el('button', 'btn', 'Câu sau ›'); nx.type = 'button'; nx.addEventListener('click', function () { gotoCard(1); });
+    nav.appendChild(pv); nav.appendChild(el('span', 'spacer')); nav.appendChild(nx);
+    card.appendChild(nav);
+    card.appendChild(el('div', 'note', 'Vuốt trái hoặc phải trên thẻ (hoặc phím mũi tên) để đổi câu.'));
+    var sx = 0, sy = 0, tracking = false;
+    card.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('button')) return; sx = e.clientX; sy = e.clientY; tracking = true; });
+    card.addEventListener('pointerup', function (e) {
+      if (!tracking) return; tracking = false;
+      var dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) gotoCard(dx < 0 ? 1 : -1);
+    });
+    card.addEventListener('pointercancel', function () { tracking = false; });
     recallHost.appendChild(card);
   }
   $$('[data-mask]').forEach(function (b) {
@@ -537,9 +586,69 @@ textarea { width: 100%; min-height: 110px; resize: vertical; background: var(--b
     });
   });
   $('#only-new').addEventListener('change', function (e) { state.onlyNew = e.target.checked; renderRecall(true); });
+  function gotoCard(delta) { var q = queue(); if (!q.length) return; state.pos = (state.pos + delta + q.length) % q.length; state.revealed = false; renderRecall(false); }
+  $('#rc-vi').addEventListener('change', function (e) { state.recVi = e.target.checked; renderRecall(false); });
+  $('#rc-py').addEventListener('change', function (e) { state.recPy = e.target.checked; renderRecall(false); });
+  document.addEventListener('keydown', function (e) {
+    if ($('#p-nho').hidden) return;
+    var t = e.target && e.target.tagName;
+    if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') return;
+    if (e.key === 'ArrowRight') gotoCard(1); else if (e.key === 'ArrowLeft') gotoCard(-1);
+  });
+
+  /* ---------- stopwatch ---------- */
+  var sw = { running: false, last: 0, session: 0, int: null, n: 0 }, clearArm = null;
+  function pad2(n) { return ('0' + n).slice(-2); }
+  function dayKey(d) { d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function hms(ms) { var t = Math.floor(ms / 1000); return pad2(Math.floor(t / 3600)) + ':' + pad2(Math.floor(t % 3600 / 60)) + ':' + pad2(t % 60); }
+  function renderDays() {
+    var host = $('#st-days'); host.replaceChildren();
+    var names = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'], rows = [], max = 1, i;
+    for (i = 0; i < 7; i++) { var d = new Date(); d.setDate(d.getDate() - i); var v = store.time.days[dayKey(d)] || 0; if (v > max) max = v; rows.push({ d: d, v: v }); }
+    rows.forEach(function (r) {
+      var row = el('div', 'day');
+      row.appendChild(el('span', 'day-l', names[r.d.getDay()] + ' ' + pad2(r.d.getDate()) + '/' + pad2(r.d.getMonth() + 1)));
+      var m = el('div', 'meter'), mi = el('i'); mi.style.width = Math.round(r.v / max * 100) + '%'; m.appendChild(mi); row.appendChild(m);
+      row.appendChild(el('span', 'day-v', r.v ? hms(r.v) : '—'));
+      host.appendChild(row);
+    });
+  }
+  function renderSw() {
+    $('#sw').textContent = hms(sw.session);
+    $('#st-today').textContent = hms(store.time.days[dayKey()] || 0);
+    $('#st-total').textContent = hms(store.time.total);
+    renderDays();
+  }
+  function setSwUI() {
+    withIcon($('#sw-go'), sw.running ? 'stop' : 'play', sw.running ? 'Tạm dừng' : (sw.session > 0 ? 'Tiếp tục' : 'Bắt đầu'));
+    $('#sw-go').classList.toggle('danger', sw.running); $('#sw-go').classList.toggle('primary', !sw.running);
+    $('#t-dot').hidden = !sw.running;
+  }
+  function swTick() {
+    var now = Date.now(), d = now - sw.last; sw.last = now; if (d < 0) d = 0;
+    sw.session += d; store.time.total += d;
+    var k = dayKey(); store.time.days[k] = (store.time.days[k] || 0) + d;
+    sw.n++; if (sw.n % 20 === 0) save();
+    renderSw();
+  }
+  function swStop() { if (!sw.running) return; swTick(); sw.running = false; clearInterval(sw.int); save(); }
+  $('#sw-go').addEventListener('click', function () {
+    if (sw.running) swStop();
+    else { sw.running = true; sw.last = Date.now(); clearInterval(sw.int); sw.int = setInterval(swTick, 250); }
+    setSwUI(); renderSw();
+  });
+  $('#sw-reset').addEventListener('click', function () { swStop(); sw.session = 0; save(); setSwUI(); renderSw(); });
+  $('#sw-clear').addEventListener('click', function () {
+    var b = $('#sw-clear');
+    if (!clearArm) { b.textContent = 'Bấm lần nữa để xóa'; b.classList.add('danger'); clearArm = setTimeout(function () { clearArm = null; b.textContent = 'Xóa lịch sử'; b.classList.remove('danger'); }, 4000); return; }
+    clearTimeout(clearArm); clearArm = null; b.textContent = 'Xóa lịch sử'; b.classList.remove('danger');
+    swStop(); sw.session = 0; store.time = { total: 0, days: {} }; save(); setSwUI(); renderSw();
+  });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { if (sw.running) swTick(); save(); } });
+  window.addEventListener('pagehide', function () { if (sw.running) swTick(); save(); });
 
   /* ---------- tabs ---------- */
-  var ROUTES = ['hoc', 'thi', 'nho'];
+  var ROUTES = ['hoc', 'thi', 'nho', 'gio'];
   function route() {
     var h = (location.hash || '').replace('#', '');
     if (ROUTES.indexOf(h) < 0) h = 'hoc';
@@ -547,6 +656,7 @@ textarea { width: 100%; min-height: 110px; resize: vertical; background: var(--b
       $('#p-' + r).hidden = (r !== h);
       $('#t-' + r).setAttribute('aria-selected', String(r === h));
     });
+    if (h === 'gio') renderSw();
     if (h !== 'hoc') { stopSpeak(); setPlayAll(false); markPlaying(-1); }
     if (h !== 'thi' && running) finishExam(true);
   }
@@ -556,7 +666,7 @@ textarea { width: 100%; min-height: 110px; resize: vertical; background: var(--b
   /* ---------- boot ---------- */
   renderStudy(); renderRecallPicker(); renderRecall(true);
   state.exam = Math.floor(Math.random() * DATA.length);
-  renderExam(); setRecUI(); route();
+  renderExam(); setRecUI(); setSwUI(); renderSw(); route();
 
   (function () {
     try {
