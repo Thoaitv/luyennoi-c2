@@ -1,0 +1,581 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Luyện kể tranh</title>
+<meta name="claude:search" content="Trang luyện thi vấn đáp tiếng Trung dạng nhìn tranh kể chuyện (看图说话) với 9 tranh. Có ba chế độ: học từng câu với pinyin và nghĩa tiếng Việt, thi kể tranh có bấm giờ và nhận dạng giọng nói rồi đối chiếu với bài gốc, và ôn nhớ câu bằng cách che 1/3, một nửa, 2/3 hoặc toàn bộ chữ. Mục Học có thể ẩn chữ Hán, pinyin hoặc nghĩa và dừng khi đang đọc. Giao diện sáng tối, dùng được trên điện thoại.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700&family=Noto+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@500;700&display=swap">
+<style>
+/* Layout: one narrow column; a tab bar switches three practice modes; a 3x3 picture picker anchors study and recall. */
+:root {
+  --bg: #f3f6f5;
+  --surface: #ffffff;
+  --surface-2: #e7eeed;
+  --fg: #14262b;
+  --muted: #566c71;
+  --line: #d2dcdb;
+  --accent: #0f766e;
+  --accent-fg: #ffffff;
+  --accent-soft: #d5ece8;
+  --good: #1d7a3b;
+  --good-soft: #dbf0e2;
+  --warn: #8f5f00;
+  --warn-soft: #faeecb;
+  --bad: #b42318;
+  --bad-soft: #fde3df;
+  --font-body: "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Be Vietnam Pro", "Noto Sans", system-ui, sans-serif;
+  --font-han: "Noto Serif SC", "Songti SC", "SimSun", "Noto Serif CJK SC", serif;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1a1d; --surface: #172428; --surface-2: #1f3035; --fg: #e7efee; --muted: #93a9ad; --line: #2b4046;
+    --accent: #4fd1c0; --accent-fg: #06241f; --accent-soft: #15403c;
+    --good: #5fd38a; --good-soft: #153a24; --warn: #e5b84b; --warn-soft: #3b2f0f; --bad: #ff8a7a; --bad-soft: #451e1a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1a1d; --surface: #172428; --surface-2: #1f3035; --fg: #e7efee; --muted: #93a9ad; --line: #2b4046;
+  --accent: #4fd1c0; --accent-fg: #06241f; --accent-soft: #15403c;
+  --good: #5fd38a; --good-soft: #153a24; --warn: #e5b84b; --warn-soft: #3b2f0f; --bad: #ff8a7a; --bad-soft: #451e1a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+  padding-block: 20px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+button, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1 { font-family: var(--font-display); font-size: 1.6rem; line-height: 1.2; margin: 0; text-wrap: balance; }
+h1 .gloss { font-family: var(--font-han); font-weight: 500; color: var(--muted); font-size: 1.05rem; margin-left: .5rem; }
+h2 { font-family: var(--font-display); font-size: 1.1rem; margin: 0; text-wrap: balance; }
+.top { display: flex; flex-direction: column; gap: 14px; }
+.tabs { display: flex; gap: 4px; background: var(--surface-2); padding: 4px; border-radius: 12px; }
+.tab { flex: 1; min-width: 0; border: 0; background: transparent; padding: 9px 6px; border-radius: 9px; font-weight: 600; color: var(--muted); }
+.tab[aria-selected="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.panel[hidden] { display: none !important; }
+.panel { display: flex; flex-direction: column; gap: 16px; }
+
+.picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pic { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 10px 9px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pic[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.pic-han { font-family: var(--font-han); font-weight: 700; font-size: 1.25rem; line-height: 1.25; overflow-wrap: anywhere; }
+.pic-title { font-size: .8rem; color: var(--muted); line-height: 1.3; }
+.pic-badge { margin-top: 3px; font-size: .72rem; font-weight: 600; color: var(--accent); }
+
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.chk { display: inline-flex; align-items: center; gap: 6px; font-size: .9rem; }
+.chk input { width: 18px; height: 18px; accent-color: var(--accent); }
+.seg { display: inline-flex; background: var(--surface-2); border-radius: 9px; padding: 3px; gap: 2px; }
+.seg button { border: 0; background: transparent; padding: 5px 11px; border-radius: 7px; font-size: .85rem; color: var(--muted); font-weight: 500; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.btn { border: 1px solid var(--line); background: var(--surface); padding: 8px 14px; border-radius: 9px; font-weight: 600; display: inline-flex; align-items: center; gap: 7px; }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.btn.danger { background: var(--bad); color: #fff; border-color: var(--bad); }
+.btn[disabled] { opacity: .5; cursor: default; }
+.spacer { flex: 1; }
+.sel { position: relative; display: inline-flex; max-width: 100%; }
+.sel select { appearance: none; -webkit-appearance: none; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 8px 38px 8px 12px; font-weight: 600; min-width: 0; max-width: 100%; cursor: pointer; text-overflow: ellipsis; }
+.sel select:hover { border-color: var(--accent); }
+.sel::after { content: ""; position: absolute; right: 15px; top: 50%; width: 7px; height: 7px; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+svg.ic { width: 1em; height: 1em; fill: currentColor; flex: none; }
+
+.list { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.sent { display: flex; gap: 12px; padding: 13px 14px; border-bottom: 1px solid var(--line); }
+.sent:last-child { border-bottom: 0; }
+.sent.playing { background: var(--accent-soft); }
+.sent-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.play { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; color: var(--accent); }
+.han { font-family: var(--font-han); font-size: 1.2rem; line-height: 1.6; overflow-wrap: anywhere; }
+.py { color: var(--accent); font-size: .92rem; overflow-wrap: anywhere; }
+.vi { color: var(--muted); font-size: .92rem; }
+.hide-py .py { display: none; }
+.hide-vi .vi { display: none; }
+.hide-han .han { display: none; }
+.num { font-variant-numeric: tabular-nums; font-weight: 600; font-size: .78rem; color: var(--muted); }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.exam-key { font-family: var(--font-han); font-weight: 700; font-size: 2.6rem; line-height: 1.15; letter-spacing: .04em; }
+.exam-title { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { background: var(--surface-2); border-radius: 8px; padding: 4px 9px; display: inline-flex; flex-direction: column; line-height: 1.3; }
+.chip b { font-family: var(--font-han); font-weight: 700; font-size: 1.05rem; }
+.chip i { font-style: normal; font-size: .72rem; color: var(--muted); }
+.starts { display: flex; flex-direction: column; gap: 4px; font-family: var(--font-han); font-size: 1.05rem; color: var(--muted); }
+.timer { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; font-variant-numeric: tabular-nums; min-width: 4ch; }
+.timer.run { color: var(--bad); }
+.rec-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--bad); display: inline-block; margin-right: 6px; animation: pulse 1.2s infinite; }
+@keyframes pulse { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .rec-dot { animation: none; } }
+textarea { width: 100%; min-height: 110px; resize: vertical; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; font-family: var(--font-han); font-size: 1.1rem; line-height: 1.7; }
+.live { min-height: 1.4em; color: var(--muted); font-family: var(--font-han); }
+.note { color: var(--muted); font-size: .85rem; }
+.msg { background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 8px 12px; font-size: .88rem; }
+.msg[hidden] { display: none; }
+
+.score { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.score-n { font-family: var(--font-display); font-weight: 700; font-size: 3rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.score-n small { font-size: 1.2rem; font-weight: 500; color: var(--muted); }
+.pill { display: inline-block; font-size: .75rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; }
+.pill.good { background: var(--good-soft); color: var(--good); }
+.pill.mid { background: var(--warn-soft); color: var(--warn); }
+.pill.bad { background: var(--bad-soft); color: var(--bad); }
+.miss { color: var(--bad); text-decoration: underline wavy var(--bad); text-underline-offset: 4px; }
+.meter { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; flex: 1 1 160px; }
+.meter > i { display: block; height: 100%; background: var(--accent); }
+
+.recall-prompt { font-family: var(--font-display); font-size: 1.2rem; font-weight: 500; line-height: 1.45; text-wrap: balance; }
+.recall-han { font-family: var(--font-han); font-size: 1.5rem; line-height: 1.7; letter-spacing: .06em; overflow-wrap: anywhere; }
+.progress { display: flex; align-items: center; gap: 10px; font-size: .85rem; color: var(--muted); }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 9px 14px; border-radius: 9px; font-size: .88rem; max-width: calc(100vw - 32px); z-index: 20; }
+.toast[hidden] { display: none; }
+@media (min-width: 640px) { body { font-size: 16px; } .pic-han { font-size: 1.5rem; } .exam-key { font-size: 3.4rem; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Luyện kể tranh <span class="gloss" lang="zh">看图说话</span></h1>
+    <div class="tabs" role="tablist" aria-label="Chế độ luyện">
+      <button class="tab" role="tab" id="t-hoc" data-go="hoc" aria-selected="true">Học</button>
+      <button class="tab" role="tab" id="t-thi" data-go="thi" aria-selected="false">Thi kể tranh</button>
+      <button class="tab" role="tab" id="t-nho" data-go="nho" aria-selected="false">Nhớ câu</button>
+    </div>
+  </header>
+
+  <section class="panel" id="p-hoc" role="tabpanel" aria-labelledby="t-hoc">
+    <div class="picker" id="pick-hoc"></div>
+    <div class="bar">
+      <label class="chk"><input type="checkbox" id="show-han" checked> Chữ Hán</label>
+      <label class="chk"><input type="checkbox" id="show-py" checked> Pinyin</label>
+      <label class="chk"><input type="checkbox" id="show-vi" checked> Nghĩa</label>
+      <div class="seg" role="group" aria-label="Tốc độ đọc">
+        <button type="button" data-rate="0.7" aria-pressed="false">Chậm</button>
+        <button type="button" data-rate="0.95" aria-pressed="true">Thường</button>
+      </div>
+      <span class="spacer"></span>
+      <button class="btn primary" type="button" id="play-all"></button>
+    </div>
+    <div class="list" id="study-list"></div>
+  </section>
+
+  <section class="panel" id="p-thi" role="tabpanel" aria-labelledby="t-thi" hidden>
+    <div class="card">
+      <div class="bar">
+        <button class="btn" type="button" id="draw">Rút tranh khác</button>
+        <span class="note">Hoặc chọn:</span>
+        <span class="sel"><select id="exam-pick" aria-label="Chọn tranh để thi"></select></span>
+      </div>
+      <div>
+        <div class="exam-key" id="ex-key" lang="zh"></div>
+        <div class="exam-title" id="ex-title"></div>
+      </div>
+      <div class="seg" role="group" aria-label="Mức gợi ý">
+        <button type="button" data-hint="0" aria-pressed="false">Không gợi ý</button>
+        <button type="button" data-hint="1" aria-pressed="true">Từ khóa</button>
+        <button type="button" data-hint="2" aria-pressed="false">Chữ đầu câu</button>
+      </div>
+      <div id="ex-hints"></div>
+    </div>
+
+    <div class="card">
+      <div class="bar">
+        <span class="timer" id="timer">0:00</span>
+        <button class="btn primary" type="button" id="rec"></button>
+        <span class="spacer"></span>
+        <button class="btn" type="button" id="grade">Chấm bài</button>
+      </div>
+      <div class="msg" id="ex-msg" hidden></div>
+      <div class="live" id="live" aria-live="polite"></div>
+      <label for="tx" class="note">Bài bạn kể (có thể gõ hoặc sửa lại chữ nhận dạng sai trước khi chấm)</label>
+      <textarea id="tx" lang="zh-CN" placeholder="Bấm Bắt đầu kể rồi nói tiếng Trung, hoặc gõ bài vào đây."></textarea>
+      <div class="note">Điểm tính theo số chữ Hán bạn nói trùng với bài gốc, theo đúng thứ tự. Web không nghe được thanh điệu, nên phần phát âm vẫn cần bạn tự nghe lại.</div>
+    </div>
+
+    <div id="result" hidden></div>
+  </section>
+
+  <section class="panel" id="p-nho" role="tabpanel" aria-labelledby="t-nho" hidden>
+    <div class="picker" id="pick-nho"></div>
+    <div class="bar">
+      <div class="seg" role="group" aria-label="Mức che chữ">
+        <button type="button" data-mask="third" aria-pressed="false">Che 1/3</button>
+        <button type="button" data-mask="half" aria-pressed="true">Che một nửa</button>
+        <button type="button" data-mask="twothirds" aria-pressed="false">Che 2/3</button>
+        <button type="button" data-mask="all" aria-pressed="false">Che hết</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="only-new"> Chỉ câu chưa nhớ</label>
+    </div>
+    <div id="recall"></div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script type="application/json" id="data">[{"title": "Chỉ đường", "key": "指路", "hint": [["路人", "lù rén", "người qua đường"], ["时代广场", "Shídài Guǎngchǎng", "Quảng trường Thời Đại"], ["路口", "lù kǒu", "ngã tư"], ["往右拐", "wǎng yòu guǎi", "rẽ phải"], ["银行", "yín háng", "ngân hàng"], ["对面", "duì miàn", "đối diện"]], "sents": [{"h": "昨天我和朋友去超市的时候，遇到了一位路人，他想去时代广场，但是不知道怎么走。", "p": "Zuótiān wǒ hé péngyǒu qù chāoshì de shíhòu, yùdào le yī wèi lù rén, tā xiǎng qù Shídài Guǎngchǎng, dànshì bù zhīdào zěnme zǒu.", "v": "Hôm qua lúc tôi và bạn đi siêu thị, tôi gặp một người qua đường, anh ấy muốn đến Quảng trường Thời Đại nhưng không biết đi thế nào."}, {"h": "我告诉他：“你从这里一直往前走，走到第一个路口以后，往右拐。”", "p": "Wǒ gàosù tā: “Nǐ cóng zhèlǐ yìzhí wǎngqián zǒu, zǒu dào dìyí gè lùkǒu yǐhòu, wǎngyòu guǎi.”", "v": "Tôi nói với anh ấy: “Anh đi thẳng từ đây về phía trước, đến ngã tư đầu tiên thì rẽ phải.”"}, {"h": "然后一直走，大概走十分钟。", "p": "Ránhòu yìzhí zǒu, dàgài zǒu shífēn zhōng.", "v": "Sau đó cứ đi thẳng, khoảng mười phút."}, {"h": "你会看到一家银行，广场就在银行的对面。", "p": "Nǐ huì kàndào yī jiā yínháng, guǎngchǎng jiù zài yínháng de duìmiàn.", "v": "Anh sẽ thấy một ngân hàng, quảng trường ở ngay đối diện ngân hàng."}, {"h": "如果你找不到，可以问别人。", "p": "Rúguǒ nǐ zhǎo búdào, kěyǐ wèn biérén.", "v": "Nếu anh không tìm thấy, có thể hỏi người khác."}, {"h": "时代广场离这里不远，很容易找到。", "p": "Shídài Guǎngchǎng lí zhèlǐ bùyuǎn, hěn róngyì zhǎodào.", "v": "Quảng trường Thời Đại cách đây không xa, rất dễ tìm."}]}, {"title": "Sửa máy tính", "key": "修电脑", "hint": [["电脑", "diàn nǎo", "máy tính"], ["开机", "kāi jī", "khởi động"], ["维修", "wéi xiū", "sửa chữa"], ["屏幕", "píng mù", "màn hình"], ["收费", "shōu fèi", "thu phí"], ["通知", "tōng zhī", "thông báo"]], "sents": [{"h": "我的电脑不能正常开机，所以今天我把它拿去维修。", "p": "Wǒ de diànnǎo bùnéng zhèngcháng kāijī, suǒyǐ jīntiān wǒ bǎ tā ná qù wéixiū.", "v": "Máy tính của tôi không khởi động bình thường được, nên hôm nay tôi mang đi sửa."}, {"h": "这个电脑是我去年三月买的，到现在还不到一年。", "p": "Zhège diànnǎo shì wǒ qùnián sānyuè mǎi de, dào xiànzài hái búdào yīnián.", "v": "Chiếc máy tính này tôi mua hồi tháng 3 năm ngoái, đến nay chưa đầy một năm."}, {"h": "维修人员说，因为屏幕不在保修范围内，所以维修需要收费。", "p": "Wéixiū rényuán shuō, yīnwèi píngmù bù zài bǎoxiū fànwéi nèi, suǒyǐ wéixiū xūyào shōufèi.", "v": "Nhân viên sửa chữa nói, vì màn hình không nằm trong phạm vi bảo hành nên việc sửa chữa phải trả phí."}, {"h": "他说一天就能修好，让我留下电话号码，修好后会通知我。", "p": "Tā shuō yītiān jiù néng xiūhǎo, ràng wǒ liúxià diànhuà hàomǎ, xiūhǎo hòu huì tōngzhī wǒ.", "v": "Anh ấy nói một ngày là sửa xong, bảo tôi để lại số điện thoại, sửa xong sẽ báo cho tôi."}, {"h": "维修人员很热情，我非常满意。", "p": "Wéixiū rényuán hěn rèqíng, wǒ fēicháng mǎnyì.", "v": "Nhân viên sửa chữa rất nhiệt tình, tôi vô cùng hài lòng."}]}, {"title": "Làm việc bận rộn", "key": "很忙", "hint": [["小米", "Xiǎomǐ", "Tiểu Mễ"], ["秘书", "mì shū", "thư ký"], ["咖啡", "kā fēi", "cà phê"], ["很忙", "hěn máng", "rất bận"], ["注意身体", "zhù yì shēn tǐ", "chú ý sức khỏe"]], "sents": [{"h": "我有一个好朋友，叫小米，今年二十六岁。", "p": "Wǒ yǒu yí gè hǎo péngyǒu, jiào Xiǎomǐ, jīnnián èrshí liùsuì.", "v": "Tôi có một người bạn tốt tên là Tiểu Mễ, năm nay 26 tuổi."}, {"h": "她在中国银行工作，是一名秘书。", "p": "Tā zài Zhōngguó Yínháng gōngzuò, shì yī míng mìshū.", "v": "Cô ấy làm việc ở Ngân hàng Trung Quốc, là một thư ký."}, {"h": "上个周末，我们一起去喝咖啡。", "p": "Shàng gè zhōumò, wǒmen yìqǐ qù hē kāfēi.", "v": "Cuối tuần trước, chúng tôi cùng đi uống cà phê."}, {"h": "我看她的脸色不太好，就问她怎么了。她说她的工作很忙。", "p": "Wǒ kàn tā de liǎnsè bù tài hǎo, jiù wèn tā zěnme le. Tā shuō tā de gōngzuò hěn máng.", "v": "Tôi thấy sắc mặt cô ấy không tốt lắm nên hỏi cô ấy bị sao. Cô ấy nói công việc của cô ấy rất bận."}, {"h": "她每天有很多工作要做，比如，给客户打电话、接客户的电话、帮老板安排工作等等。", "p": "Tā měitiān yǒu hěnduō gōngzuò yào zuò, bǐrú, gěi kèhù dǎdiànhuà, jiē kèhù de diànhuà, bāng lǎobǎn ānpái gōngzuò děngděng.", "v": "Mỗi ngày cô ấy có rất nhiều việc phải làm, ví dụ: gọi điện cho khách hàng, nghe điện thoại của khách hàng, giúp sếp sắp xếp công việc, v.v."}, {"h": "我告诉她，除了工作以外，也要注意身体。我希望她的工作越来越好。", "p": "Wǒ gàosù tā, chúle gōngzuò yǐwài, yě yào zhùyì shēntǐ. Wǒ xīwàng tā de gōngzuò yuèláiyuè hǎo.", "v": "Tôi nói với cô ấy, ngoài công việc ra còn phải chú ý sức khỏe. Tôi hy vọng công việc của cô ấy ngày càng tốt hơn."}]}, {"title": "Đổi tiền", "key": "换钱", "hint": [["换钱", "huàn qián", "đổi tiền"], ["汇率", "huì lǜ", "tỷ giá"], ["越南盾", "yuè nán dùn", "đồng Việt Nam"], ["护照", "hù zhào", "hộ chiếu"], ["兑换单", "duì huàn dān", "phiếu đổi tiền"]], "sents": [{"h": "下个月我要和朋友一起去中国旅游，所以昨天我们去银行换钱。", "p": "Xià gè yuè wǒ yào hé péngyǒu yìqǐ qù Zhōngguó lǚyóu, suǒyǐ zuótiān wǒmen qù yínháng huànqián.", "v": "Tháng sau tôi sẽ cùng bạn đi du lịch Trung Quốc, nên hôm qua chúng tôi đến ngân hàng đổi tiền."}, {"h": "工作人员告诉我，人民币对越南盾的汇率是1比4000。", "p": "Gōngzuò rényuán gàosù wǒ, rénmínbì duì yuènándùn de huìlǜ shì 1 bǐ 4000.", "v": "Nhân viên cho tôi biết tỷ giá giữa nhân dân tệ và đồng Việt Nam là 1 đổi 4000."}, {"h": "我决定把800万越南盾换成人民币。", "p": "Wǒ juédìng bǎ 800 wàn yuènándùn huànchéng rénmínbì.", "v": "Tôi quyết định đổi 8 triệu đồng Việt Nam sang nhân dân tệ."}, {"h": "工作人员让我出示护照，并填写了一张兑换单。很快，我就拿到了2000元人民币。", "p": "Gōngzuò rényuán ràng wǒ chūshì hùzhào, bìng tiánxiě le yī zhāng duìhuàn dān. Hěn kuài, wǒ jiù nádào le 2000 yuán rénmínbì.", "v": "Nhân viên yêu cầu tôi xuất trình hộ chiếu và điền một phiếu đổi tiền. Rất nhanh, tôi đã nhận được 2000 tệ."}, {"h": "银行的工作人员非常热情，我觉得很高兴，也很满意。", "p": "Yínháng de gōngzuò rényuán fēicháng rèqíng, wǒ juéde hěn gāoxìng, yě hěn mǎnyì.", "v": "Nhân viên ngân hàng rất nhiệt tình, tôi cảm thấy rất vui và cũng rất hài lòng."}]}, {"title": "Đi tàu cao tốc", "key": "高铁", "hint": [["出差", "chū chāi", "đi công tác"], ["高铁票", "gāo tiě piào", "vé tàu cao tốc"], ["一等座", "yī děng zuò", "ghế hạng nhất"], ["740块", "740 kuài", "740 tệ"], ["护照", "hù zhào", "hộ chiếu"]], "sents": [{"h": "今天我去广州出差，所以我买了一张去广州的高铁票。", "p": "Jīntiān wǒ qù Guǎngzhōu chūchāi, suǒyǐ wǒ mǎi le yī zhāng qù Guǎngzhōu de gāotiě piào.", "v": "Hôm nay tôi đi công tác ở Quảng Châu, nên tôi mua một vé tàu cao tốc đi Quảng Châu."}, {"h": "出发时间是上午6点，到达时间是上午10点，全程需要4个小时。", "p": "Chūfā shíjiān shì shàngwǔ 6 diǎn, dàodá shíjiān shì shàngwǔ 10 diǎn, quánchéng xūyào 4 gè xiǎoshí.", "v": "Giờ khởi hành là 6 giờ sáng, giờ đến là 10 giờ sáng, cả hành trình mất 4 tiếng."}, {"h": "买票的时候，售票员让我把护照给她。", "p": "Mǎipiào de shíhòu, shòupiàoyuán ràng wǒ bǎ hùzhào gěi tā.", "v": "Lúc mua vé, nhân viên bán vé bảo tôi đưa hộ chiếu cho cô ấy."}, {"h": "票价是740块，我买了一等座。", "p": "Piàojià shì 740 kuài, wǒ mǎi le yī děng zuò.", "v": "Giá vé là 740 tệ, tôi mua ghế hạng nhất."}, {"h": "我觉得坐高铁很快，也很舒服。我非常满意。", "p": "Wǒ juéde zuò gāotiě hěn kuài, yě hěn shūfú. Wǒ fēicháng mǎnyì.", "v": "Tôi thấy đi tàu cao tốc rất nhanh và cũng rất thoải mái. Tôi vô cùng hài lòng."}, {"h": "希望这次出差顺利，也希望我的工作越来越好。", "p": "Xīwàng zhècì chūchāi shùnlì, yě xīwàng wǒ de gōngzuò yuèláiyuè hǎo.", "v": "Hy vọng chuyến công tác lần này suôn sẻ, cũng hy vọng công việc của tôi ngày càng tốt hơn."}]}, {"title": "Đi phỏng vấn", "key": "面试", "hint": [["面试", "miàn shì", "phỏng vấn"], ["紧张", "jǐn zhāng", "hồi hộp"], ["销售", "xiāo shòu", "bán hàng"], ["经验", "jīng yàn", "kinh nghiệm"], ["通知", "tōng zhī", "thông báo"]], "sents": [{"h": "今天我参加一家中国公司的面试。", "p": "Jīntiān wǒ cānjiā yī jiā Zhōngguó gōngsī de miànshì.", "v": "Hôm nay tôi tham gia phỏng vấn của một công ty Trung Quốc."}, {"h": "面试以前，我有点儿紧张。", "p": "Miànshì yǐqián, wǒ yǒudiǎnr jǐnzhāng.", "v": "Trước khi phỏng vấn, tôi hơi hồi hộp."}, {"h": "面试的时候，面试官问了我很多问题，比如以前做过什么工作，为什么想来这家公司工作。", "p": "Miànshì de shíhòu, miànshìguān wèn le wǒ hěnduō wèntí, bǐrú yǐqián zuò guò shénme gōngzuò, wèishénme xiǎng lái zhè jiā gōngsī gōngzuò.", "v": "Khi phỏng vấn, nhà tuyển dụng hỏi tôi rất nhiều câu, ví dụ trước đây đã làm công việc gì, tại sao muốn đến làm ở công ty này."}, {"h": "我认真回答了他们的问题，还告诉他们我有两年的销售工作经验，对应聘职位很适合。", "p": "Wǒ rènzhēn huídá le tāmen de wèntí, hái gàosù tāmen wǒ yǒu liǎngnián de xiāoshòu gōngzuò jīngyàn, duì yìngpìn zhíwèi hěn shìhé.", "v": "Tôi nghiêm túc trả lời câu hỏi của họ, còn nói với họ rằng tôi có hai năm kinh nghiệm bán hàng, rất phù hợp với vị trí ứng tuyển."}, {"h": "面试结束以后，他们说会尽快通知我面试结果。", "p": "Miànshì jiéshù yǐhòu, tāmen shuō huì jǐnkuài tōngzhī wǒ miànshì jiéguǒ.", "v": "Sau khi phỏng vấn xong, họ nói sẽ sớm thông báo kết quả cho tôi."}, {"h": "我希望能通过面试，找到一个好的工作。", "p": "Wǒ xīwàng néng tōngguò miànshì, zhǎodào yí gè hǎo de gōngzuò.", "v": "Tôi hy vọng vượt qua buổi phỏng vấn và tìm được một công việc tốt."}]}, {"title": "Đi khám bệnh", "key": "看病", "hint": [["头疼", "tóu téng", "đau đầu"], ["发烧", "fā shāo", "sốt"], ["咳嗽", "ké sòu", "ho"], ["感冒", "gǎn mào", "cảm"], ["药", "yào", "thuốc"]], "sents": [{"h": "今天我觉得身体不舒服，因为昨天我从学校回家的时候，下大雨了，我没带雨伞，淋雨了。", "p": "Jīntiān wǒ juéde shēntǐ bù shūfú, yīnwèi zuótiān wǒ cóng xuéxiào huíjiā de shíhòu, xià dàyǔ le, wǒ méi dài yǔsǎn, línyǔ le.", "v": "Hôm nay tôi thấy trong người không khỏe, vì hôm qua lúc tôi từ trường về nhà trời mưa to, tôi không mang ô nên bị dầm mưa."}, {"h": "起床以后，我觉得头疼，嗓子也疼。", "p": "Qǐchuáng yǐhòu, wǒ juéde tóuténg, sǎngzi yě téng.", "v": "Sau khi thức dậy, tôi thấy đau đầu, cổ họng cũng đau."}, {"h": "所以我去医院看病，医生问我哪里不舒服。", "p": "Suǒyǐ wǒ qù yīyuàn kànbìng, yīshēng wèn wǒ nǎlǐ bù shūfú.", "v": "Vì vậy tôi đến bệnh viện khám, bác sĩ hỏi tôi khó chịu ở đâu."}, {"h": "我说：昨天晚上开始头疼，还有一点儿发烧，还有一点儿咳嗽。", "p": "Wǒ shuō: zuótiān wǎnshàng kāishǐ tóuténg, háiyǒu yìdiǎnr fāshāo, háiyǒu yìdiǎnr késòu.", "v": "Tôi nói: tối qua bắt đầu đau đầu, còn hơi sốt, và hơi ho."}, {"h": "然后，他说我感冒了，不要紧，回家休息就没事了，需要多喝水，多吃水果。", "p": "Ránhòu, tā shuō wǒ gǎnmào le, búyàojǐn, huíjiā xiūxī jiù méishì le, xūyào duō hēshuǐ, duō chī shuǐguǒ.", "v": "Sau đó, bác sĩ nói tôi bị cảm, không sao đâu, về nhà nghỉ ngơi là khỏi, cần uống nhiều nước, ăn nhiều trái cây."}, {"h": "另外，不能吃辣的和吃热的。", "p": "Lìngwài, bùnéng chī là de hé chī rè de.", "v": "Ngoài ra, không được ăn đồ cay và đồ nóng."}, {"h": "他还给我开了一些药。最近天气不好，大家要注意身体。", "p": "Tā hái gěi wǒ kāi le yī xiē yào. Zuìjìn tiānqì bùhǎo, dàjiā yào zhùyì shēntǐ.", "v": "Bác sĩ còn kê cho tôi một ít thuốc. Dạo này thời tiết không tốt, mọi người nhớ chú ý sức khỏe."}]}, {"title": "Gọi điện đặt sách", "key": "订书", "hint": [["书店", "shū diàn", "hiệu sách"], ["订书", "dìng shū", "đặt sách"], ["取书", "qǔ shū", "lấy sách"], ["王乐", "Wáng Lè", "Vương Lạc"], ["礼物", "lǐ wù", "quà"]], "sents": [{"h": "上个星期，我在中国书店订了几本书。", "p": "Shàng ge xīngqī, wǒ zài Zhōngguó shūdiàn dìng le jǐ běn shū.", "v": "Tuần trước, tôi đặt mấy cuốn sách ở hiệu sách Trung Quốc."}, {"h": "服务员告诉我，这个星期六可以去取书。", "p": "Fúwùyuán gàosu wǒ, zhè ge xīngqīliù kěyǐ qù qǔ shū.", "v": "Nhân viên phục vụ nói với tôi, thứ Bảy tuần này có thể đến lấy sách."}, {"h": "但是，我和女朋友订了去北京的飞机票，所以这个星期六不能去取书。", "p": "Dànshì, wǒ hé nǚ péngyou dìng le qù Běijīng de fēijī piào, suǒyǐ zhè ge xīngqīliù bù néng qù qǔ shū.", "v": "Nhưng tôi và bạn gái đã đặt vé máy bay đi Bắc Kinh, nên thứ Bảy tuần này không thể đi lấy sách."}, {"h": "于是我给朋友打了电话，他叫王乐，他家住在书店对面。", "p": "Yúshì wǒ gěi péngyou dǎ le diànhuà, tā jiào Wáng Lè, tā jiā zhù zài shūdiàn duìmiàn.", "v": "Vì thế tôi gọi điện cho một người bạn, anh ấy tên là Vương Lạc, nhà anh ấy ở đối diện hiệu sách."}, {"h": "我给他书店的电话号码了，他答应帮我取书。", "p": "Wǒ gěi tā shūdiàn de diànhuà hàomǎ le, tā dāying bāng wǒ qǔ shū.", "v": "Tôi đã đưa cho anh ấy số điện thoại của hiệu sách, anh ấy đồng ý giúp tôi lấy sách."}, {"h": "我很高兴，因为王乐帮助我。", "p": "Wǒ hěn gāoxìng, yīnwèi Wáng Lè bāngzhù wǒ.", "v": "Tôi rất vui, vì Vương Lạc đã giúp tôi."}, {"h": "我一定会买礼物感谢他。", "p": "Wǒ yídìng huì mǎi lǐwù gǎnxiè tā.", "v": "Tôi nhất định sẽ mua quà để cảm ơn anh ấy."}]}, {"title": "Dự sinh nhật", "key": "宴会", "hint": [["宴会", "yàn huì", "bữa tiệc"], ["王老板", "Wáng lǎobǎn", "ông chủ Vương"], ["手表", "shǒu biǎo", "đồng hồ"], ["生日快乐", "shēng rì kuài lè", "sinh nhật vui vẻ"], ["再见", "zài jiàn", "tạm biệt"]], "sents": [{"h": "昨天我和同事出席了王老板在中国饭店举办的宴会。", "p": "Zuótiān wǒ hé tóngshì chūxí le Wáng lǎobǎn zài Zhōngguó fàndiàn jǔbàn de yànhuì.", "v": "Hôm qua tôi và đồng nghiệp đã tham dự bữa tiệc do ông chủ Vương tổ chức tại nhà hàng Trung Quốc."}, {"h": "有很多人出席，而且大家都穿得很漂亮。", "p": "Yǒu hěnduō rén chūxí, érqiě dàjiā dōu chuān de hěn piàoliàng.", "v": "Có rất nhiều người tham dự, hơn nữa ai cũng ăn mặc rất đẹp."}, {"h": "那里有很多好吃的菜，饮料也很好喝。", "p": "Nàlǐ yǒu hěnduō hǎochī de cài, yǐnliào yě hěn hǎohē.", "v": "Ở đó có rất nhiều món ngon, đồ uống cũng rất ngon."}, {"h": "大家一边吃饭，一边聊天，聊得非常开心。", "p": "Dàjiā yībiān chīfàn, yībiān liáotiān, liáo de fēicháng kāixīn.", "v": "Mọi người vừa ăn cơm vừa trò chuyện, nói chuyện rất vui vẻ."}, {"h": "我送给老板一个手表，祝他生日快乐。", "p": "Wǒ sònggěi lǎobǎn yí gè shǒubiǎo, zhù tā shēngrì kuàilè.", "v": "Tôi tặng ông chủ một chiếc đồng hồ đeo tay, chúc ông sinh nhật vui vẻ."}, {"h": "三个小时后，宴会结束了。", "p": "Sān gè xiǎoshí hòu, yànhuì jiéshù le.", "v": "Ba tiếng sau, bữa tiệc kết thúc."}, {"h": "我跟王老板和大家说再见，然后回家了。", "p": "Wǒ gēn Wáng lǎobǎn hé dàjiā shuō zàijiàn, ránhòu huíjiā le.", "v": "Tôi chào tạm biệt ông chủ Vương và mọi người, rồi về nhà."}]}]</script>
+<script>
+(function () {
+  var DATA = JSON.parse(document.getElementById('data').textContent);
+  var HANRE = /[一-鿿0-9]/;
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var ICON = {
+    play: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+    stop: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>',
+    mic: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg>'
+  };
+  function withIcon(btn, icon, label) { btn.innerHTML = ICON[icon]; btn.appendChild(document.createTextNode(label)); }
+
+  /* ---------- storage (per viewer, optional) ---------- */
+  var KEY = 'ke-tranh-v1';
+  var store = { best: {}, tries: {}, known: {} };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var o = JSON.parse(raw); store.best = o.best || {}; store.tries = o.tries || {}; store.known = o.known || {}; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+
+  var state = { cur: 0, rate: 0.95, exam: 0, hint: 1, mask: 'half', onlyNew: false, pos: 0, revealed: false };
+
+  /* ---------- toast ---------- */
+  var toastEl = $('#toast'), toastT = null;
+  function toast(msg) { toastEl.textContent = msg; toastEl.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { toastEl.hidden = true; }, 3200); }
+
+  /* ---------- speech out ---------- */
+  var synth = window.speechSynthesis || null, ttsToken = 0, warned = false;
+  function zhVoice() {
+    if (!synth) return null;
+    var vs = synth.getVoices();
+    for (var i = 0; i < vs.length; i++) { if (/^zh[-_]CN/i.test(vs[i].lang)) return vs[i]; }
+    for (var j = 0; j < vs.length; j++) { if (/^zh/i.test(vs[j].lang)) return vs[j]; }
+    return null;
+  }
+  function stopSpeak() { ttsToken++; if (synth) synth.cancel(); }
+  function speakList(texts, onStart, onDone) {
+    if (!synth) { toast('Trình duyệt này không đọc được tiếng Trung.'); return; }
+    synth.cancel();
+    var token = ++ttsToken, i = 0;
+    if (!zhVoice() && !warned) { warned = true; toast('Máy chưa có giọng tiếng Trung, giọng đọc có thể không chuẩn.'); }
+    function next() {
+      if (token !== ttsToken) return;
+      if (i >= texts.length) { if (onDone) onDone(); return; }
+      var u = new SpeechSynthesisUtterance(texts[i]);
+      u.lang = 'zh-CN';
+      var v = zhVoice(); if (v) u.voice = v;
+      u.rate = state.rate;
+      var idx = i;
+      u.onstart = function () { if (onStart) onStart(idx); };
+      u.onend = function () { i++; next(); };
+      u.onerror = function (ev) { if (ev && (ev.error === 'canceled' || ev.error === 'interrupted')) return; if (token === ttsToken) { toast('Không đọc được âm thanh trên thiết bị này.'); if (onDone) onDone(); } };
+      synth.speak(u);
+    }
+    next();
+  }
+  if (synth && synth.addEventListener) synth.addEventListener('voiceschanged', function () {});
+
+  /* ---------- picker ---------- */
+  function renderPicker(host, selected, onPick) {
+    host.replaceChildren();
+    DATA.forEach(function (d, i) {
+      var b = el('button', 'pic'); b.type = 'button';
+      b.setAttribute('aria-pressed', String(i === selected));
+      var han = el('span', 'pic-han', d.key); han.lang = 'zh';
+      b.appendChild(han);
+      b.appendChild(el('span', 'pic-title', 'Tranh ' + (i + 1) + ': ' + d.title));
+      if (store.best[i] != null) b.appendChild(el('span', 'pic-badge', 'Kể tốt nhất ' + store.best[i] + '%'));
+      b.addEventListener('click', function () { onPick(i); });
+      host.appendChild(b);
+    });
+  }
+
+  /* ---------- study ---------- */
+  var studyList = $('#study-list'), playAll = $('#play-all'), playing = false;
+  function setPlayAll(on) { playing = on; if (on) withIcon(playAll, 'stop', 'Dừng'); else withIcon(playAll, 'play', 'Đọc cả bài'); }
+  var curPlay = -1;
+  function markPlaying(idx) { curPlay = idx; $$('.sent', studyList).forEach(function (r, i) { r.classList.toggle('playing', i === idx); var b = $('.play', r); if (b) { b.innerHTML = (i === idx) ? ICON.stop : ICON.play; b.setAttribute('aria-label', ((i === idx) ? 'Dừng câu ' : 'Nghe câu ') + (i + 1)); } }); }
+  function renderStudy() {
+    stopSpeak(); setPlayAll(false); curPlay = -1;
+    renderPicker($('#pick-hoc'), state.cur, function (i) { state.cur = i; renderStudy(); renderRecall(true); renderRecallPicker(); });
+    var d = DATA[state.cur];
+    studyList.replaceChildren();
+    d.sents.forEach(function (s, i) {
+      var row = el('div', 'sent');
+      var pb = el('button', 'play'); pb.type = 'button'; pb.innerHTML = ICON.play; pb.setAttribute('aria-label', 'Nghe câu ' + (i + 1));
+      pb.addEventListener('click', function () { if (curPlay === i) { stopSpeak(); setPlayAll(false); markPlaying(-1); return; } setPlayAll(false); speakList([s.h], function () { markPlaying(i); }, function () { markPlaying(-1); }); });
+      var body = el('div', 'sent-body');
+      body.appendChild(el('div', 'num', 'Câu ' + (i + 1)));
+      var h = el('div', 'han', s.h); h.lang = 'zh'; body.appendChild(h);
+      body.appendChild(el('div', 'py', s.p));
+      body.appendChild(el('div', 'vi', s.v));
+      row.appendChild(pb); row.appendChild(body); studyList.appendChild(row);
+    });
+  }
+  playAll.addEventListener('click', function () {
+    if (playing) { stopSpeak(); setPlayAll(false); markPlaying(-1); return; }
+    setPlayAll(true);
+    speakList(DATA[state.cur].sents.map(function (s) { return s.h; }), markPlaying, function () { setPlayAll(false); markPlaying(-1); });
+  });
+  $('#show-py').addEventListener('change', function (e) { studyList.classList.toggle('hide-py', !e.target.checked); });
+  $('#show-vi').addEventListener('change', function (e) { studyList.classList.toggle('hide-vi', !e.target.checked); });
+  $('#show-han').addEventListener('change', function (e) { studyList.classList.toggle('hide-han', !e.target.checked); });
+  $$('[data-rate]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.rate = parseFloat(b.getAttribute('data-rate'));
+      $$('[data-rate]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    });
+  });
+
+  /* ---------- exam ---------- */
+  var tx = $('#tx'), liveEl = $('#live'), msgEl = $('#ex-msg'), timerEl = $('#timer'), recBtn = $('#rec'), resultEl = $('#result');
+  var dict = null, running = false, t0 = 0, tInt = null, elapsed = 0;
+  function fmt(sec) { var m = Math.floor(sec / 60), s = sec % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
+  function showMsg(t) { if (t) { msgEl.textContent = t; msgEl.hidden = false; } else { msgEl.hidden = true; } }
+  function firstChars(h, n) { var out = [], c = Array.from(h); for (var i = 0; i < c.length && out.length < n; i++) { out.push(c[i]); } return out.join('') + '…'; }
+  function renderHints() {
+    var d = DATA[state.exam], host = $('#ex-hints'); host.replaceChildren();
+    if (state.hint === 1) {
+      var chips = el('div', 'chips');
+      d.hint.forEach(function (k) { var c = el('span', 'chip'); var b = el('b', null, k[0]); b.lang = 'zh'; c.appendChild(b); c.appendChild(el('i', null, k[1] + ' · ' + k[2])); chips.appendChild(c); });
+      host.appendChild(chips);
+    } else if (state.hint === 2) {
+      var st = el('div', 'starts'); st.lang = 'zh';
+      d.sents.forEach(function (s) { st.appendChild(el('span', null, firstChars(s.h, 4))); });
+      host.appendChild(st);
+    }
+  }
+  function renderExam() {
+    var d = DATA[state.exam];
+    $('#ex-key').textContent = d.key;
+    $('#ex-title').textContent = 'Tranh ' + (state.exam + 1) + ': ' + d.title;
+    $('#exam-pick').value = String(state.exam);
+    renderHints();
+  }
+  function resetAttempt() {
+    if (running) finishExam(true);
+    tx.value = ''; liveEl.textContent = ''; resultEl.hidden = true; resultEl.replaceChildren(); showMsg('');
+    elapsed = 0; timerEl.textContent = '0:00'; timerEl.classList.remove('run');
+  }
+  function setExam(i) { state.exam = i; renderExam(); resetAttempt(); }
+  var sel = $('#exam-pick');
+  DATA.forEach(function (d, i) { var o = el('option', null, 'Tranh ' + (i + 1) + ': ' + d.title); o.value = String(i); sel.appendChild(o); });
+  sel.addEventListener('change', function () { setExam(parseInt(sel.value, 10)); });
+  $('#draw').addEventListener('click', function () {
+    var n; do { n = Math.floor(Math.random() * DATA.length); } while (n === state.exam && DATA.length > 1);
+    setExam(n);
+  });
+  $$('[data-hint]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.hint = parseInt(b.getAttribute('data-hint'), 10);
+      $$('[data-hint]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      renderHints();
+    });
+  });
+
+  function setRecUI() {
+    if (running) { withIcon(recBtn, 'stop', 'Dừng'); recBtn.classList.remove('primary'); recBtn.classList.add('danger'); timerEl.classList.add('run'); }
+    else { withIcon(recBtn, 'mic', dict ? 'Bắt đầu kể' : 'Bắt đầu tính giờ'); recBtn.classList.add('primary'); recBtn.classList.remove('danger'); timerEl.classList.remove('run'); }
+  }
+  function tick() { elapsed = Math.round((Date.now() - t0) / 1000); timerEl.textContent = fmt(elapsed); }
+  function dictError(err) {
+    var c = err && err.code;
+    if (c === 'not_granted') showMsg('Bạn đã tắt micro cho trang này. Hãy gõ bài vào ô bên dưới.');
+    else if (c === 'unavailable') showMsg('Nhận dạng giọng nói tiếng Trung chưa dùng được ở đây. Hãy gõ bài, hoặc dùng micro trên bàn phím điện thoại.');
+    else if (c === 'rate_limited') showMsg('Micro đang bận, thử lại sau ít giây.');
+    else if (c === 'dismissed' || c === 'stopped') showMsg('');
+    else showMsg('Không nghe được lúc này. Bạn có thể gõ bài vào ô bên dưới.');
+  }
+  function startExam() {
+    resultEl.hidden = true; resultEl.replaceChildren(); showMsg('');
+    running = true; t0 = Date.now(); elapsed = 0; timerEl.textContent = '0:00';
+    clearInterval(tInt); tInt = setInterval(tick, 250);
+    if (dict) { dict.start({ language: 'zh-CN' }).catch(dictError); }
+    else { showMsg('Chưa dùng được nhận dạng giọng nói ở đây. Bạn kể thành tiếng, rồi gõ lại bài vào ô bên dưới để chấm.'); }
+    setRecUI();
+  }
+  function finishExam(silent) {
+    if (!running) return Promise.resolve();
+    running = false; clearInterval(tInt); tick(); setRecUI();
+    var p = (dict && dict.active()) ? dict.stop().catch(function () {}) : Promise.resolve();
+    return p.then(function () { liveEl.textContent = ''; if (!silent && tx.value.trim()) gradeNow(); });
+  }
+  recBtn.addEventListener('click', function () { if (running) finishExam(false); else startExam(); });
+  $('#grade').addEventListener('click', function () { if (running) finishExam(false); else gradeNow(); });
+
+  /* ---------- grading ---------- */
+  function gradeNow() {
+    var text = tx.value;
+    var d = DATA[state.exam];
+    var oc = [];
+    d.sents.forEach(function (s, si) { Array.from(s.h).forEach(function (c, ci) { if (HANRE.test(c)) oc.push({ c: c, si: si, ci: ci }); }); });
+    var tc = Array.from(text).filter(function (c) { return HANRE.test(c); });
+    if (!tc.length) { showMsg('Chưa có nội dung để chấm. Hãy kể hoặc gõ bài trước.'); return; }
+    showMsg('');
+    var n = oc.length, m = tc.length, dp = [], i, j;
+    for (i = 0; i <= n; i++) dp.push(new Uint16Array(m + 1));
+    for (i = 1; i <= n; i++) for (j = 1; j <= m; j++) dp[i][j] = (oc[i - 1].c === tc[j - 1]) ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+    var hit = {}; i = n; j = m;
+    while (i > 0 && j > 0) {
+      if (oc[i - 1].c === tc[j - 1]) { hit[oc[i - 1].si + '-' + oc[i - 1].ci] = true; i--; j--; }
+      else if (dp[i - 1][j] >= dp[i][j - 1]) i--; else j--;
+    }
+    var lcs = dp[n][m], score = Math.round(lcs / n * 100), extra = m - lcs;
+    var prevTries = store.tries[state.exam] || 0;
+    store.tries[state.exam] = prevTries + 1;
+    if (store.best[state.exam] == null || score > store.best[state.exam]) store.best[state.exam] = score;
+    save();
+    renderPicker($('#pick-hoc'), state.cur, function (k) { state.cur = k; renderStudy(); renderRecall(true); renderRecallPicker(); });
+    renderRecallPicker();
+
+    resultEl.replaceChildren();
+    var card = el('div', 'card');
+    var sc = el('div', 'score');
+    var big = el('div', 'score-n', String(score)); big.appendChild(el('small', null, '%')); sc.appendChild(big);
+    var col = el('div'); col.style.minWidth = '0';
+    var label = score >= 85 ? ['Rất tốt, gần như đủ bài', 'good'] : score >= 60 ? ['Khá, còn thiếu một số ý', 'mid'] : ['Cần luyện thêm, hãy xem lại các câu thiếu', 'bad'];
+    col.appendChild(el('span', 'pill ' + label[1], label[0]));
+    col.appendChild(el('div', 'note', 'Thời gian kể: ' + fmt(elapsed) + ' · Lần thứ ' + store.tries[state.exam] + ' · Tốt nhất ' + store.best[state.exam] + '%' + (extra > 0 ? ' · ' + extra + ' chữ ngoài bài' : '')));
+    sc.appendChild(col);
+    var meter = el('div', 'meter'); var mi = el('i'); mi.style.width = score + '%'; meter.appendChild(mi); sc.appendChild(meter);
+    card.appendChild(sc);
+    card.appendChild(el('div', 'note', 'Chữ gạch đỏ là chữ bạn chưa nói được trong bài gốc.'));
+    resultEl.appendChild(card);
+
+    var list = el('div', 'list'); list.style.marginTop = '12px';
+    d.sents.forEach(function (s, si) {
+      var total = 0, got = 0, chars = Array.from(s.h);
+      var h = el('div', 'han'); h.lang = 'zh';
+      chars.forEach(function (c, ci) {
+        if (HANRE.test(c)) { total++; if (hit[si + '-' + ci]) { got++; h.appendChild(document.createTextNode(c)); } else { h.appendChild(el('span', 'miss', c)); } }
+        else h.appendChild(document.createTextNode(c));
+      });
+      var pct = total ? Math.round(got / total * 100) : 0;
+      var st = pct >= 85 ? ['Đủ', 'good'] : pct >= 40 ? ['Thiếu một phần', 'mid'] : ['Chưa nói', 'bad'];
+      var row = el('div', 'sent');
+      var pb = el('button', 'play'); pb.type = 'button'; pb.innerHTML = ICON.play; pb.setAttribute('aria-label', 'Nghe câu ' + (si + 1));
+      pb.addEventListener('click', function () { speakList([s.h]); });
+      var body = el('div', 'sent-body');
+      var head = el('div', 'num', 'Câu ' + (si + 1) + ' · '); head.appendChild(el('span', 'pill ' + st[1], st[0] + ' ' + pct + '%'));
+      body.appendChild(head); body.appendChild(h); body.appendChild(el('div', 'py', s.p)); body.appendChild(el('div', 'vi', s.v));
+      row.appendChild(pb); row.appendChild(body); list.appendChild(row);
+    });
+    resultEl.appendChild(list);
+    resultEl.hidden = false;
+    resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ---------- recall ---------- */
+  var recallHost = $('#recall');
+  function renderRecallPicker() { renderPicker($('#pick-nho'), state.cur, function (i) { state.cur = i; renderStudy(); renderRecall(true); renderRecallPicker(); }); }
+  function maskText(h, idx) {
+    var k = 0;
+    return Array.from(h).map(function (c) {
+      if (!HANRE.test(c)) return c;
+      k++;
+      if (state.mask === 'all') return '＿';
+      if (state.mask === 'third') return ((k + idx) % 3 === 0) ? '＿' : c;
+      if (state.mask === 'twothirds') return ((k + idx) % 3 !== 0) ? '＿' : c;
+      return ((k * 7 + idx * 3) % 10 < 5) ? '＿' : c;
+    }).join('');
+  }
+  function queue() {
+    var d = DATA[state.cur], q = [];
+    d.sents.forEach(function (s, i) { if (!state.onlyNew || !store.known[state.cur + '-' + i]) q.push(i); });
+    return q;
+  }
+  function renderRecall(reset) {
+    if (reset) { state.pos = 0; state.revealed = false; }
+    recallHost.replaceChildren();
+    var d = DATA[state.cur], q = queue();
+    var knownCount = d.sents.filter(function (s, i) { return store.known[state.cur + '-' + i]; }).length;
+    var prog = el('div', 'progress');
+    var meter = el('div', 'meter'); var mi = el('i'); mi.style.width = Math.round(knownCount / d.sents.length * 100) + '%'; meter.appendChild(mi);
+    prog.appendChild(el('span', null, 'Đã nhớ ' + knownCount + '/' + d.sents.length + ' câu')); prog.appendChild(meter);
+    recallHost.appendChild(prog);
+    if (!q.length) {
+      var done = el('div', 'card'); done.style.marginTop = '12px';
+      done.appendChild(el('div', 'recall-prompt', 'Bạn đã nhớ hết ' + d.sents.length + ' câu của tranh này.'));
+      var rb = el('button', 'btn', 'Đặt lại tiến độ tranh này'); rb.type = 'button';
+      rb.addEventListener('click', function () { d.sents.forEach(function (s, i) { delete store.known[state.cur + '-' + i]; }); save(); renderRecall(true); });
+      done.appendChild(rb); recallHost.appendChild(done); return;
+    }
+    if (state.pos >= q.length) state.pos = 0;
+    var idx = q[state.pos], s = d.sents[idx];
+    var card = el('div', 'card'); card.style.marginTop = '12px';
+    card.appendChild(el('div', 'num', 'Câu ' + (idx + 1) + '/' + d.sents.length + ' · thẻ ' + (state.pos + 1) + '/' + q.length));
+    card.appendChild(el('div', 'recall-prompt', s.v));
+    var han = el('div', 'recall-han'); han.lang = 'zh';
+    han.textContent = state.revealed ? s.h : maskText(s.h, idx);
+    card.appendChild(han);
+    if (state.revealed) card.appendChild(el('div', 'py', s.p));
+    var bar = el('div', 'bar');
+    if (!state.revealed) {
+      var rv = el('button', 'btn primary', 'Hiện đáp án'); rv.type = 'button';
+      rv.addEventListener('click', function () { state.revealed = true; renderRecall(false); });
+      bar.appendChild(rv);
+    } else {
+      var lis = el('button', 'btn'); lis.type = 'button'; withIcon(lis, 'play', 'Nghe');
+      lis.addEventListener('click', function () { speakList([s.h]); });
+      var no = el('button', 'btn', 'Chưa nhớ'); no.type = 'button';
+      no.addEventListener('click', function () { delete store.known[state.cur + '-' + idx]; save(); state.pos = (state.pos + 1) % q.length; state.revealed = false; renderRecall(false); });
+      var yes = el('button', 'btn primary', 'Nhớ rồi'); yes.type = 'button';
+      yes.addEventListener('click', function () {
+        store.known[state.cur + '-' + idx] = true; save();
+        if (state.onlyNew) { if (state.pos >= q.length - 1) state.pos = 0; } else { state.pos = (state.pos + 1) % q.length; }
+        state.revealed = false; renderRecall(false);
+      });
+      bar.appendChild(lis); bar.appendChild(no); bar.appendChild(yes);
+    }
+    card.appendChild(bar);
+    recallHost.appendChild(card);
+  }
+  $$('[data-mask]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.mask = b.getAttribute('data-mask');
+      $$('[data-mask]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      renderRecall(false);
+    });
+  });
+  $('#only-new').addEventListener('change', function (e) { state.onlyNew = e.target.checked; renderRecall(true); });
+
+  /* ---------- tabs ---------- */
+  var ROUTES = ['hoc', 'thi', 'nho'];
+  function route() {
+    var h = (location.hash || '').replace('#', '');
+    if (ROUTES.indexOf(h) < 0) h = 'hoc';
+    ROUTES.forEach(function (r) {
+      $('#p-' + r).hidden = (r !== h);
+      $('#t-' + r).setAttribute('aria-selected', String(r === h));
+    });
+    if (h !== 'hoc') { stopSpeak(); setPlayAll(false); markPlaying(-1); }
+    if (h !== 'thi' && running) finishExam(true);
+  }
+  $$('[data-go]').forEach(function (b) { b.addEventListener('click', function () { location.hash = b.getAttribute('data-go'); }); });
+  window.addEventListener('hashchange', route);
+
+  /* ---------- boot ---------- */
+  renderStudy(); renderRecallPicker(); renderRecall(true);
+  state.exam = Math.floor(Math.random() * DATA.length);
+  renderExam(); setRecUI(); route();
+
+  (function () {
+    try {
+      if (!window.claude || !window.claude.use) return;
+      window.claude.use('dictation').then(function (d) {
+        if (!d) return;
+        dict = d;
+        d.onPartial(function (e) { liveEl.textContent = e.text || ''; });
+        d.onFinal(function (e) { var t = e.text || ''; tx.value += tx.value ? t : t.replace(/^\s+/, ''); liveEl.textContent = ''; });
+        d.onState(function (e) {
+          if (e.state === 'idle' && e.reason && e.reason !== 'stopped' && running) {
+            if (e.reason === 'viewer_stopped' || e.reason === 'hidden' || e.reason === 'time_limit') finishExam(false);
+          }
+        });
+        setRecUI();
+      }).catch(function () {});
+    } catch (err) {}
+  })();
+})();
+</script>
+
+</body></html>
